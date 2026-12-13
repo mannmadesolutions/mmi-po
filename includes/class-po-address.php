@@ -14,6 +14,7 @@ class MMI_PO_Address {
 
 	const FIELDS = array( 'name', 'company', 'street1', 'street2', 'city', 'state', 'postal_code', 'country', 'phone' );
 
+	/** Every address field present and sanitized; state and country upper-cased, country defaulting to US. */
 	public static function clean( $raw ): array {
 		$raw = is_array( $raw ) ? $raw : array();
 		$out = array();
@@ -26,6 +27,7 @@ class MMI_PO_Address {
 		return $out;
 	}
 
+	/** True when street, city and postal code are all blank. */
 	public static function is_empty( array $a ): bool {
 		return trim( ( $a['street1'] ?? '' ) . ( $a['city'] ?? '' ) . ( $a['postal_code'] ?? '' ) ) === '';
 	}

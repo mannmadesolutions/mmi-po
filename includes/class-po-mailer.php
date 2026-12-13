@@ -268,6 +268,7 @@ class MMI_PO_Mailer {
 		return array( 'to' => $to_list, 'file' => $file );
 	}
 
+	/** Placeholder => value for the email subject and body templates. {supplier_contact} falls back to the supplier name. */
 	private static function tokens( array $order, array $supplier, array $settings ): array {
 		$contact = trim( (string) ( $supplier['contact_name'] ?? '' ) );
 		return array(

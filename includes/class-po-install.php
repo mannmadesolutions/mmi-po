@@ -14,17 +14,20 @@ class MMI_PO_Install {
 	const DB_VERSION     = '1.1.0';
 	const DB_VERSION_KEY = 'mmi_po_db_version';
 
+	/** Full table name for one of the plugin's tables (suppliers, orders, shipments, items, log). */
 	public static function table( string $name ): string {
 		global $wpdb;
 		return $wpdb->prefix . 'mmi_po_' . $name;
 	}
 
+	/** Runs install() when the stored schema version differs from DB_VERSION. */
 	public static function maybe_upgrade(): void {
 		if ( MMI_Settings::get( self::DB_VERSION_KEY, '' ) !== self::DB_VERSION ) {
 			self::install();
 		}
 	}
 
+	/** Creates or updates the tables with dbDelta(), seeds suppliers on a first install, fills structured supplier addresses, then stores DB_VERSION once every table exists. */
 	public static function install(): void {
 		global $wpdb;
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -180,8 +183,8 @@ class MMI_PO_Install {
 
 	/**
 	 * First install only: the suppliers named when the plugin was commissioned, with whatever is
-	 * already known (the Marshall address from the old Numbers template, brand links from the
-	 * catalog). Contact emails were not known and must be filled in before a PO can be emailed.
+	 * already known (the Marshall address from the store's Numbers PO template, brand links from
+	 * the catalog). Contact emails are left blank and must be filled in before a PO can be emailed.
 	 */
 	private static function seed_suppliers(): void {
 		global $wpdb;

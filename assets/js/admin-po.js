@@ -294,6 +294,7 @@
 
     /* ── Helpers ───────────────────────────────────────────────────────── */
 
+    /** Fills %key% placeholders in a message template from `values`. */
     function fmt(template, values) {
         return Object.keys(values).reduce(
             (out, key) => out.split(`%${key}%`).join(values[key]),
@@ -301,11 +302,13 @@
         );
     }
 
+    /** An amount with the store currency symbol and two decimals. */
     function money(amount) {
         const n = Number(amount) || 0;
         return `${CFG.currency}${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     }
 
+    /** A number from an input value; 0 when it isn't one. */
     function num(value) {
         const n = parseFloat(value);
         return Number.isFinite(n) ? n : 0;
@@ -333,6 +336,7 @@
         });
     }
 
+    /** Disables a button and shows its busy label, or restores it. */
     function setBusy($button, busy, idleHtml, busyHtml) {
         $button.prop('disabled', busy).toggleClass('mmi-is-loading', busy).html(busy ? busyHtml : idleHtml);
     }
@@ -409,6 +413,7 @@
         }
     }
 
+    /** Click-to-sort headings on a server-rendered table, when the shared table manager is loaded. */
     function initSort(selector) {
         if (window.MMI_TableManager && $(selector).length) {
             window.MMI_TableManager.initDomSort(selector);
@@ -417,6 +422,7 @@
 
     /* ── Orders list ───────────────────────────────────────────────────── */
 
+    /** Purchase Orders list: sortable table and per-row Duplicate, which opens the copy. */
     function initOrders() {
         initSort(SELECTORS.ORDERS_TABLE);
         $(document).on('click', SELECTORS.ROW_DUPLICATE, function () {
@@ -2032,6 +2038,7 @@
 
     /* ── Settings ──────────────────────────────────────────────────────── */
 
+    /** Settings tab: logo picker and reset, and ShipStation Test connection, which lists the account's carriers as checkboxes. */
     function initSettings() {
         let frame = null;
         $(SELECTORS.LOGO_PICK).on('click', () => {

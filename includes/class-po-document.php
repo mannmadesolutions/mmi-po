@@ -19,6 +19,7 @@ class MMI_PO_Document {
 	const PRIVATE_DIR = 'purchase-orders';
 	const PAPER       = 'letter';
 
+	/** The PO as the HTML Dompdf renders, from templates/po-document.php. The prepaid label line appears only when we supply the label. */
 	public static function html( array $order ): string {
 		$supplier = MMI_PO_Orders::supplier_for( $order );
 		$settings = MMI_PO_Settings::all();
@@ -56,6 +57,7 @@ class MMI_PO_Document {
 		}
 	}
 
+	/** Download name: PO number plus supplier name, made safe for a file name. */
 	public static function filename( array $order ): string {
 		$supplier = MMI_PO_Orders::supplier_for( $order );
 		return sanitize_file_name( $order['po_number'] . ( $supplier['name'] ? '-' . $supplier['name'] : '' ) . '.pdf' );
@@ -104,6 +106,7 @@ class MMI_PO_Document {
 		return $real;
 	}
 
+	/** A subfolder of the plugin's private uploads folder, created and guarded on first use, with a trailing slash; '' when there is no private folder. */
 	private static function dir( string $sub ): string {
 		$base = mmi_shared_lib_private_subdir( self::PRIVATE_DIR );
 		if ( $base === '' ) {

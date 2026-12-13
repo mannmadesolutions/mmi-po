@@ -16,10 +16,12 @@ class MMI_PO_Crypto {
 
 	const PREFIX = 'mmipo1:';
 
+	/** True when the stored value is in this class's own format (starts with PREFIX). */
 	public static function is_legacy( string $stored ): bool {
 		return strpos( $stored, self::PREFIX ) === 0;
 	}
 
+	/** The plain secret from a value in this class's format, or '' when it isn't one or won't open with this site's salts. */
 	public static function decrypt( string $stored ): string {
 		if ( ! self::is_legacy( $stored ) ) {
 			return '';

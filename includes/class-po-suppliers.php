@@ -39,6 +39,7 @@ class MMI_PO_Suppliers {
 		} );
 	}
 
+	/** One supplier by id, active or not; null when there is none. */
 	public static function get( int $id ): ?array {
 		$all = self::all();
 		return $all[ $id ] ?? null;
@@ -131,6 +132,7 @@ class MMI_PO_Suppliers {
 		}, $terms );
 	}
 
+	/** A database row as the supplier array the rest of the plugin uses: decoded brand ids and address fields, with the label identity taken from the directory entry. */
 	private static function shape( array $row ): array {
 		$brands = json_decode( (string) $row['brand_ids'], true );
 		$fields = json_decode( (string) $row['address_fields'], true );

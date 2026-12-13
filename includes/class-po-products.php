@@ -19,6 +19,7 @@ class MMI_PO_Products {
 	const SIZE_METAS = array( '_length', '_width', '_height', '_weight' );
 	const STATUSES   = array( 'publish', 'draft', 'private', 'pending' );
 
+	/** Products and variations matching every word of the title, or the SKU, MPN or GTIN, ranked exact code match first. Limited to the given brands when any are passed; at most LIMIT rows. */
 	public static function search( string $term, array $brand_ids = array() ): array {
 		global $wpdb;
 

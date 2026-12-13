@@ -29,6 +29,7 @@ class MMI_PO_Log {
 		'settings'       => 'Settings',
 	);
 
+	/** Writes one activity row for a PO, stamped with the current user and site time. $action is a key of LABELS. */
 	public static function add( int $po_id, string $action, string $message, array $meta = array() ): void {
 		global $wpdb;
 		$wpdb->insert(

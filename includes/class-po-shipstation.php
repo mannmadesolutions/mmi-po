@@ -95,6 +95,7 @@ class MMI_PO_ShipStation {
 		MMI_Settings::set( self::SETTINGS_KEY, $next );
 	}
 
+	/** True when both the API key and secret are saved. */
 	public static function is_configured(): bool {
 		$s = self::settings();
 		return $s['api_key'] !== '' && $s['api_secret'] !== '';
@@ -446,10 +447,12 @@ class MMI_PO_ShipStation {
 		return is_array( $data ) ? $data : array();
 	}
 
+	/** The package weight in ShipStation's shape, in ounces. */
 	private static function weight( array $package ): array {
 		return array( 'value' => round( (float) $package['weight_oz'], 2 ), 'units' => 'ounces' );
 	}
 
+	/** The package size in inches for ShipStation, or null unless all three sides are set. */
 	private static function dimensions( array $package ): ?array {
 		if ( (float) $package['length'] <= 0 || (float) $package['width'] <= 0 || (float) $package['height'] <= 0 ) {
 			return null;
@@ -462,6 +465,7 @@ class MMI_PO_ShipStation {
 		);
 	}
 
+	/** An MMI_PO_Address array in ShipStation's field names; the company stands in when no person is named. */
 	private static function address( array $a ): array {
 		return array(
 			'name'        => $a['name'] !== '' ? $a['name'] : $a['company'],

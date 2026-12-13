@@ -81,6 +81,7 @@ class MMI_PO_Feed_Sizes {
 		return $memo;
 	}
 
+	/** Every supplier feed registered in mmi-data-pipeline's mmi_data_sources table (id made safe for a path, display name); none when that plugin isn't installed. */
 	private static function sources(): array {
 		global $wpdb;
 		$table = $wpdb->prefix . 'mmi_data_sources';
@@ -177,6 +178,7 @@ class MMI_PO_Feed_Sizes {
 		return $has_size && ( $cols['gtin'] || $cols['code'] ) ? $cols : null;
 	}
 
+	/** One feed row's box size in inches and weight in pounds, converted by each column's unit factor; null when it has neither. */
 	private static function size_from_row( array $row, array $cols ): ?array {
 		$val = static function ( $part ) use ( $row, $cols ) {
 			if ( ! isset( $cols[ $part ] ) ) {
@@ -220,6 +222,7 @@ class MMI_PO_Feed_Sizes {
 		return 1.0;
 	}
 
+	/** The first list-shaped array inside a decoded feed, for feeds that wrap their rows in an object. */
 	private static function first_list( array $data ): array {
 		foreach ( $data as $v ) {
 			if ( is_array( $v ) && array_is_list( $v ) ) {
@@ -229,11 +232,13 @@ class MMI_PO_Feed_Sizes {
 		return array();
 	}
 
+	/** A GTIN as bare digits without leading zeros, so UPC and EAN forms match; '' when shorter than 8 digits. */
 	private static function norm_gtin( string $v ): string {
 		$d = preg_replace( '/\D/', '', $v );
 		return strlen( $d ) >= 8 ? ltrim( $d, '0' ) : '';
 	}
 
+	/** A SKU or MPN lower-cased with punctuation removed; '' when shorter than 3 characters. */
 	private static function norm_code( string $v ): string {
 		$c = strtolower( preg_replace( '/[^A-Za-z0-9]/', '', $v ) );
 		return strlen( $c ) >= 3 ? $c : '';

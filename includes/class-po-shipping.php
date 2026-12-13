@@ -109,11 +109,13 @@ class MMI_PO_Shipping {
 		return $package;
 	}
 
+	/** Label ship-from address: the supplier's directory address, or a blank address when the supplier is gone. */
 	public static function ship_from( array $order ): array {
 		$supplier = MMI_PO_Suppliers::get( (int) $order['supplier_id'] );
 		return $supplier ? $supplier['address_fields'] : MMI_PO_Address::clean( array() );
 	}
 
+	/** Label ship-to address: the PO's structured ship-to, cleaned, or a blank address. */
 	public static function ship_to( array $order ): array {
 		return is_array( $order['ship_to_fields'] ?? null ) ? MMI_PO_Address::clean( $order['ship_to_fields'] ) : MMI_PO_Address::clean( array() );
 	}
@@ -330,6 +332,7 @@ class MMI_PO_Shipping {
 		return true;
 	}
 
+	/** The PO's newest label purchase whose outcome is still unknown, or null. */
 	public static function pending_label( int $po_id ): ?array {
 		global $wpdb;
 		$row = $wpdb->get_row(
@@ -360,6 +363,7 @@ class MMI_PO_Shipping {
 		return new WP_Error( 'mmi_po_label_price', __( 'Nothing was bought: ShipStation no longer offers that service for this package. Browse rates again.', 'mmi-po' ) );
 	}
 
+	/** Records a label action in the audit log with carrier, service, cost and tracking. */
 	private static function audit_label( string $action, int $po_id, array $row, string $outcome, array $extra = array() ): void {
 		mmi_po_audit(
 			$action,
@@ -380,6 +384,7 @@ class MMI_PO_Shipping {
 		);
 	}
 
+	/** The PO's newest label that is bought and not voided, or null. */
 	public static function active_label( int $po_id ): ?array {
 		global $wpdb;
 		$row = $wpdb->get_row(
@@ -389,6 +394,7 @@ class MMI_PO_Shipping {
 		return $row ? self::shape( $row ) : null;
 	}
 
+	/** Every label row for a PO, newest first, in any status. */
 	public static function labels( int $po_id ): array {
 		global $wpdb;
 		$rows = $wpdb->get_results(
@@ -398,6 +404,7 @@ class MMI_PO_Shipping {
 		return array_map( array( __CLASS__, 'shape' ), $rows );
 	}
 
+	/** The package used on this supplier's most recent label, dated today; null when there is none. */
 	private static function last_package_for_supplier( int $supplier_id ): ?array {
 		global $wpdb;
 		$json = $wpdb->get_var(
@@ -440,6 +447,7 @@ class MMI_PO_Shipping {
 		return round( $total, 2 );
 	}
 
+	/** A shipments row as the label array the editor and PO document use, with a download URL for the stored label. */
 	private static function shape( array $row ): array {
 		return array(
 			'id'              => (int) $row['id'],

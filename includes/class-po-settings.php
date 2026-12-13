@@ -18,6 +18,7 @@ class MMI_PO_Settings {
 	const TEXT_FIELDS     = array( 'buyer_name', 'buyer_phone', 'buyer_email', 'number_prefix', 'email_subject', 'reply_to', 'default_cc' );
 	const TEXTAREA_FIELDS = array( 'buyer_address', 'default_instructions', 'email_body', 'footer_note' );
 
+	/** Every setting's value before the form is first saved; buyer and store address come from WooCommerce's store settings. */
 	public static function defaults(): array {
 		$store = array_filter( array(
 			get_option( 'woocommerce_store_address' ),
@@ -54,11 +55,13 @@ class MMI_PO_Settings {
 		);
 	}
 
+	/** Saved settings over the defaults, so every key is present. */
 	public static function all(): array {
 		$saved = MMI_Settings::get( self::KEY, array() );
 		return array_merge( self::defaults(), is_array( $saved ) ? $saved : array() );
 	}
 
+	/** One setting (saved or default); null for an unknown key. */
 	public static function get( string $key ) {
 		$all = self::all();
 		return array_key_exists( $key, $all ) ? $all[ $key ] : null;
@@ -87,10 +90,12 @@ class MMI_PO_Settings {
 		}
 	}
 
+	/** The number the next auto-numbered PO tries first (1001 until set). */
 	public static function next_number(): int {
 		return max( 1, (int) MMI_Settings::get( self::COUNTER_KEY, 1001 ) );
 	}
 
+	/** Moves the counter past a number just used; never moves it back. */
 	public static function advance_number( int $used ): void {
 		if ( $used >= self::next_number() ) {
 			MMI_Settings::set( self::COUNTER_KEY, $used + 1 );
@@ -128,17 +133,20 @@ class MMI_PO_Settings {
 		return MMI_PO_PATH . 'assets/img/default-logo.png';
 	}
 
+	/** Logo URL for the settings preview: the chosen media item's medium size, else the bundled default. */
 	public static function logo_url(): string {
 		$id = (int) self::get( 'logo_id' );
 		$url = $id ? wp_get_attachment_image_url( $id, 'medium' ) : '';
 		return $url ? $url : MMI_PO_URL . 'assets/img/default-logo.png';
 	}
 
+	/** Country code from WooCommerce's store location, US when unset. */
 	private static function store_country(): string {
 		$parts = explode( ':', (string) get_option( 'woocommerce_default_country', 'US' ) );
 		return $parts[0] !== '' ? $parts[0] : 'US';
 	}
 
+	/** State code from WooCommerce's store location ("US:CA" gives CA), '' when there is none. */
 	private static function store_state(): string {
 		$country = (string) get_option( 'woocommerce_default_country', '' );
 		$parts   = explode( ':', $country );

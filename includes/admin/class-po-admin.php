@@ -29,6 +29,7 @@ class MMI_PO_Admin {
 
 	const AJAX_ACTIONS = array( 'search_products', 'save', 'set_status', 'duplicate', 'delete', 'email_draft', 'send', 'draft_file', 'mark_emailed', 'save_supplier', 'search_wc_orders', 'load_wc_order', 'rate_carriers', 'rates', 'buy_label', 'void_label', 'resolve_label', 'ss_carriers' );
 
+	/** Hooks the menu, assets, admin-post handlers and one wp_ajax_ action per AJAX_ACTIONS entry. */
 	public static function init(): void {
 		add_action( 'admin_menu', array( __CLASS__, 'register_submenu' ) );
 		add_filter( 'mmi_dashboard_alerts', array( 'MMI_PO_ShipStation', 'dashboard_alerts' ) );
@@ -41,10 +42,12 @@ class MMI_PO_Admin {
 		}
 	}
 
+	/** Adds Purchase Orders under the MMI dashboard menu. */
 	public static function register_submenu(): void {
 		add_submenu_page( 'mmi-dashboard', __( 'Purchase Orders', 'mmi-po' ), __( 'Purchase Orders', 'mmi-po' ), mmi_po_capability(), self::PAGE_SLUG, array( __CLASS__, 'render_page' ) );
 	}
 
+	/** Raw (unescaped) URL of this admin page with the given query args added. */
 	public static function url( array $args = array() ): string {
 		return add_query_arg( array_merge( array( 'page' => self::PAGE_SLUG ), $args ), admin_url( 'admin.php' ) );
 	}
@@ -66,6 +69,7 @@ class MMI_PO_Admin {
 		);
 	}
 
+	/** Raw (unescaped) nonced URL that downloads an archived PDF; escape with esc_url() at output. */
 	public static function stored_file_url( string $file ): string {
 		return add_query_arg(
 			array(
@@ -129,6 +133,7 @@ class MMI_PO_Admin {
 		wp_localize_script( 'mmi-po-admin', 'mmiPo', $config );
 	}
 
+	/** Prints the page for the current tab; nothing for a user without access. */
 	public static function render_page(): void {
 		if ( ! mmi_po_user_can() ) {
 			return;
@@ -137,6 +142,7 @@ class MMI_PO_Admin {
 		include MMI_PO_PATH . 'includes/admin/views/page.php';
 	}
 
+	/** The requested tab when this user may open it, else Purchase Orders. */
 	public static function current_tab(): string {
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'orders'; // phpcs:ignore WordPress.Security.NonceVerification -- navigation only.
 		return isset( self::visible_tabs()[ $tab ] ) ? $tab : 'orders';
@@ -152,6 +158,7 @@ class MMI_PO_Admin {
 
 	/* ── AJAX ─────────────────────────────────────────────────────────────── */
 
+	/** Product search for PO lines, limited to the supplier's brands when brand_only is set. */
 	public static function ajax_search_products(): void {
 		self::guard();
 		$term = sanitize_text_field( wp_unslash( $_POST['term'] ?? '' ) );
@@ -166,6 +173,7 @@ class MMI_PO_Admin {
 		wp_send_json_success( array( 'results' => MMI_PO_Products::search( $term, $brand_ids ) ) );
 	}
 
+	/** Saves the editor's PO (new or existing) and sends it back as the editor sees it. */
 	public static function ajax_save(): void {
 		self::guard();
 		$payload = json_decode( wp_unslash( $_POST['payload'] ?? '' ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- each field sanitized in MMI_PO_Orders::save().
@@ -176,6 +184,7 @@ class MMI_PO_Admin {
 		self::respond_order( $id );
 	}
 
+	/** Moves a PO to another status and sends it back, or the reason it can't move. */
 	public static function ajax_set_status(): void {
 		self::guard();
 		$id     = absint( $_POST['id'] ?? 0 );
@@ -183,11 +192,13 @@ class MMI_PO_Admin {
 		self::respond_order( is_wp_error( $result ) ? $result : $id );
 	}
 
+	/** Copies a PO as a new draft and sends back the copy. */
 	public static function ajax_duplicate(): void {
 		self::guard();
 		self::respond_order( MMI_PO_Orders::duplicate( absint( $_POST['id'] ?? 0 ) ) );
 	}
 
+	/** Deletes a PO, records it in the audit log and sends back the list URL. */
 	public static function ajax_delete(): void {
 		self::guard();
 		$id     = absint( $_POST['id'] ?? 0 );
@@ -199,6 +210,7 @@ class MMI_PO_Admin {
 		wp_send_json_success( array( 'redirect' => self::url() ) );
 	}
 
+	/** The Send dialog's prefilled fields for a PO: to, cc, subject, body and any label to attach. */
 	public static function ajax_email_draft(): void {
 		self::guard();
 		$order = MMI_PO_Orders::get( absint( $_POST['id'] ?? 0 ) );
@@ -208,6 +220,7 @@ class MMI_PO_Admin {
 		wp_send_json_success( MMI_PO_Mailer::draft( $order ) );
 	}
 
+	/** Emails a PO to the supplier from the site, with the PDF and optional label attached. */
 	public static function ajax_send(): void {
 		self::guard();
 		$id = absint( $_POST['id'] ?? 0 );
@@ -266,11 +279,12 @@ class MMI_PO_Admin {
 			wp_send_json_error( array( 'message' => $result->get_error_message() ), 400 );
 		}
 		if ( ! empty( $_POST['remember'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- both callers ran guard().
-			self::remember_supplier_email( $id, sanitize_text_field( wp_unslash( $_POST['to'] ?? '' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
+			self::remember_supplier_email( $id, sanitize_text_field( wp_unslash( $_POST['to'] ?? '' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification -- both callers ran guard(), which checks the nonce.
 		}
 		self::respond_order( $id );
 	}
 
+	/** Saves a supplier and sends back the full supplier list for the editor. */
 	public static function ajax_save_supplier(): void {
 		self::guard();
 		$raw = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- each field sanitized in MMI_PO_Suppliers::save().
@@ -368,6 +382,7 @@ class MMI_PO_Admin {
 		self::respond_order( $id );
 	}
 
+	/** Voids a bought shipping label and sends back the PO. */
 	public static function ajax_void_label(): void {
 		self::guard();
 		$result = MMI_PO_Shipping::void_label( absint( $_POST['shipment_id'] ?? 0 ) );
@@ -393,6 +408,7 @@ class MMI_PO_Admin {
 
 	/* ── admin-post handlers ──────────────────────────────────────────────── */
 
+	/** Settings form handler: saves PO and ShipStation settings, audits what changed, returns to Settings. */
 	public static function save_settings(): void {
 		self::require_cap( 'manage', 'settings.update' );
 		check_admin_referer( self::NONCE_ACTION );
@@ -461,6 +477,7 @@ class MMI_PO_Admin {
 
 	/* ── Helpers ─────────────────────────────────────────────────────────── */
 
+	/** Sends PDF bytes to the browser, inline or as a download, and ends the request. */
 	private static function send_pdf( string $bytes, string $filename, bool $download ): void {
 		nocache_headers();
 		header( 'Content-Type: application/pdf' );
@@ -471,6 +488,7 @@ class MMI_PO_Admin {
 		exit;
 	}
 
+	/** AJAX gate: a valid nonce and the capability for $context, else a JSON 403 (recorded in the audit log). */
 	private static function guard( string $context = 'operate' ): void {
 		if ( ! check_ajax_referer( self::NONCE_ACTION, 'nonce', false ) ) {
 			if ( class_exists( 'MMI_Audit_Log' ) ) {
@@ -504,6 +522,7 @@ class MMI_PO_Admin {
 		wp_send_json_success( self::order_payload( (int) $id ) );
 	}
 
+	/** What every PO response carries: the order for the editor plus its edit and PDF URLs. */
 	private static function order_payload( int $id ): array {
 		return array(
 			'order'       => self::order_for_js( MMI_PO_Orders::get( $id ) ),
@@ -513,6 +532,7 @@ class MMI_PO_Admin {
 		);
 	}
 
+	/** Saves the address a PO was sent to as its supplier's email. */
 	private static function remember_supplier_email( int $po_id, string $to ): void {
 		$order    = MMI_PO_Orders::get( $po_id );
 		$supplier = $order ? MMI_PO_Suppliers::get( (int) $order['supplier_id'] ) : null;
@@ -524,6 +544,7 @@ class MMI_PO_Admin {
 		MMI_PO_Suppliers::save( $supplier, (int) $supplier['id'] );
 	}
 
+	/** A PO shaped for the editor: lines with package sizes, labels, quote defaults and the last 20 history rows. */
 	private static function order_for_js( array $order ): array {
 		$sizes = MMI_PO_Products::sizes( wp_list_pluck( $order['items'], 'product_id' ) );
 		$history = MMI_PO_Log::query( (int) $order['id'], 1, 20 )['rows'];
@@ -583,6 +604,7 @@ class MMI_PO_Admin {
 		);
 	}
 
+	/** All suppliers, each with brand names in the same order as its brand_ids. */
 	private static function suppliers_for_js(): array {
 		$suppliers = MMI_PO_Suppliers::all();
 		$brand_ids = array();

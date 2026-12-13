@@ -32,6 +32,7 @@ class MMI_PO_Orders {
 	const WC_ORDER_PRODUCTS  = 3;
 	const MAX_NUMBER_RETRIES = 20;
 
+	/** One PO with its lines in order and its JSON columns (supplier snapshot, ship-to fields, package) decoded; null when missing. */
 	public static function get( int $id ): ?array {
 		global $wpdb;
 		$order = $wpdb->get_row(
@@ -346,6 +347,11 @@ class MMI_PO_Orders {
 		return $id;
 	}
 
+	/**
+	 * Moves a PO to a status in STATUSES and logs the change.
+	 *
+	 * @return true|WP_Error True also when the PO already had that status.
+	 */
 	public static function set_status( int $id, string $status ) {
 		global $wpdb;
 		$order = self::get( $id );
@@ -421,6 +427,7 @@ class MMI_PO_Orders {
 		return true;
 	}
 
+	/** An amount in the store currency as plain text (wc_price() with tags and entities removed). */
 	public static function money( float $amount ): string {
 		return html_entity_decode( wp_strip_all_tags( wc_price( $amount ) ), ENT_QUOTES, 'UTF-8' );
 	}
@@ -453,6 +460,7 @@ class MMI_PO_Orders {
 		return $items;
 	}
 
+	/** Replaces a PO's lines with $items in one INSERT; false when the insert fails. */
 	private static function replace_items( int $po_id, array $items ): bool {
 		global $wpdb;
 		$table = MMI_PO_Install::table( 'items' );
@@ -508,6 +516,7 @@ class MMI_PO_Orders {
 		return new WP_Error( 'mmi_po_number', __( 'Could not reserve a PO number. Check the next-number setting.', 'mmi-po' ) );
 	}
 
+	/** Logs the failed write with the database error and returns the generic "could not be saved" error. */
 	private static function db_error( string $op, int $id ): WP_Error {
 		global $wpdb;
 		MMI_Logger::error( 'Purchase order write failed', array( 'op' => $op, 'po_id' => $id, 'db_error' => $wpdb->last_error ), 'database', 'MMI_PO_Orders' );

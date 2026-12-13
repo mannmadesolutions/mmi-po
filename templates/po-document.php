@@ -28,7 +28,7 @@ $mmi_po_ship  = trim( (string) $order['ship_to'] ) !== '' ? $order['ship_to'] : 
 <head>
 <meta charset="utf-8">
 <title><?php echo esc_html( $order['po_number'] ); ?></title>
-<style><?php echo file_get_contents( MMI_PO_PATH . 'assets/css/po-document.css' ); // phpcs:ignore -- plugin-owned stylesheet. ?></style>
+<style><?php echo file_get_contents( MMI_PO_PATH . 'assets/css/po-document.css' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents, WordPress.Security.EscapeOutput.OutputNotEscaped -- our own stylesheet from the plugin folder, inlined because Dompdf renders a single document. ?></style>
 </head>
 <body>
 
@@ -65,13 +65,13 @@ $mmi_po_ship  = trim( (string) $order['ship_to'] ) !== '' ? $order['ship_to'] : 
 			<?php if ( ! empty( $supplier['contact_name'] ) ) : ?>
 				<div>Attn: <?php echo esc_html( $supplier['contact_name'] ); ?></div>
 			<?php endif; ?>
-			<div><?php echo $mmi_po_lines( $supplier['address'] ?? '' ); // phpcs:ignore -- escaped in closure. ?></div>
+			<div><?php echo $mmi_po_lines( $supplier['address'] ?? '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $mmi_po_lines() escapes with esc_html() before nl2br(). ?></div>
 			<?php if ( ! empty( $supplier['phone'] ) ) : ?>
 				<div><?php echo esc_html( $supplier['phone'] ); ?></div>
 			<?php endif; ?>
 		</td>
 		<td class="po-party">
-			<div><?php echo $mmi_po_lines( $mmi_po_ship ); // phpcs:ignore -- escaped in closure. ?></div>
+			<div><?php echo $mmi_po_lines( $mmi_po_ship ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $mmi_po_lines() escapes with esc_html() before nl2br(). ?></div>
 		</td>
 	</tr>
 </table>
@@ -82,7 +82,7 @@ $mmi_po_ship  = trim( (string) $order['ship_to'] ) !== '' ? $order['ship_to'] : 
 	<div class="po-instructions">DROP SHIP — PLEASE EMAIL TRACKING</div>
 <?php endif; ?>
 <?php if ( trim( (string) $order['instructions'] ) !== '' ) : ?>
-	<div class="po-instructions"><?php echo $mmi_po_lines( $order['instructions'] ); // phpcs:ignore -- escaped in closure. ?></div>
+	<div class="po-instructions"><?php echo $mmi_po_lines( $order['instructions'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $mmi_po_lines() escapes with esc_html() before nl2br(). ?></div>
 <?php endif; ?>
 
 <table class="po-items">
@@ -99,27 +99,27 @@ $mmi_po_ship  = trim( (string) $order['ship_to'] ) !== '' ? $order['ship_to'] : 
 		<?php foreach ( $order['items'] as $item ) : ?>
 			<tr>
 				<td class="po-col-item"><?php echo esc_html( $item['item_number'] ); ?></td>
-				<td class="po-col-desc"><?php echo $mmi_po_lines( $item['description'] ); // phpcs:ignore -- escaped in closure. ?></td>
+				<td class="po-col-desc"><?php echo $mmi_po_lines( $item['description'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $mmi_po_lines() escapes with esc_html() before nl2br(). ?></td>
 				<td class="po-col-qty"><?php echo esc_html( (string) (int) $item['qty'] ); ?></td>
-				<td class="po-col-money"><?php echo $mmi_po_money( $item['unit_cost'] ); // phpcs:ignore -- escaped in closure. ?></td>
-				<td class="po-col-money"><?php echo $mmi_po_money( $item['line_total'] ); // phpcs:ignore -- escaped in closure. ?></td>
+				<td class="po-col-money"><?php echo $mmi_po_money( $item['unit_cost'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $mmi_po_money() returns esc_html() output. ?></td>
+				<td class="po-col-money"><?php echo $mmi_po_money( $item['line_total'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $mmi_po_money() returns esc_html() output. ?></td>
 			</tr>
 		<?php endforeach; ?>
 	</tbody>
 </table>
 
 <table class="po-totals">
-	<tr><th>Sales Subtotal</th><td><?php echo $mmi_po_money( $order['subtotal'] ); // phpcs:ignore ?></td></tr>
-	<tr><th>Tax</th><td><?php echo $mmi_po_money( $order['tax'] ); // phpcs:ignore ?></td></tr>
+	<tr><th>Sales Subtotal</th><td><?php echo $mmi_po_money( $order['subtotal'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $mmi_po_money() returns esc_html() output. ?></td></tr>
+	<tr><th>Tax</th><td><?php echo $mmi_po_money( $order['tax'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $mmi_po_money() returns esc_html() output. ?></td></tr>
 	<?php if ( (float) $order['shipping'] > 0 ) : ?>
-		<tr><th>Shipping</th><td><?php echo $mmi_po_money( $order['shipping'] ); // phpcs:ignore ?></td></tr>
+		<tr><th>Shipping</th><td><?php echo $mmi_po_money( $order['shipping'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $mmi_po_money() returns esc_html() output. ?></td></tr>
 	<?php endif; ?>
-	<tr class="po-total"><th>Total</th><td><?php echo $mmi_po_money( $order['total'] ); // phpcs:ignore ?></td></tr>
+	<tr class="po-total"><th>Total</th><td><?php echo $mmi_po_money( $order['total'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $mmi_po_money() returns esc_html() output. ?></td></tr>
 </table>
 
 <div class="po-footer">
 	<?php if ( trim( (string) $settings['footer_note'] ) !== '' ) : ?>
-		<p><?php echo $mmi_po_lines( $settings['footer_note'] ); // phpcs:ignore -- escaped in closure. ?></p>
+		<p><?php echo $mmi_po_lines( $settings['footer_note'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $mmi_po_lines() escapes with esc_html() before nl2br(). ?></p>
 	<?php endif; ?>
 	<p class="po-buyer">
 		<?php
