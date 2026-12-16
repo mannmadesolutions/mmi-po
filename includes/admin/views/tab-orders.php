@@ -73,7 +73,7 @@ $mmi_po_pages     = (int) ceil( $mmi_po_result['total'] / MMI_PO_Admin::PER_PAGE
 			</p>
 		<?php else : ?>
 			<div class="mmi-table-scroll-wrapper">
-				<table class="widefat striped mmi-po-table" id="mmi-po-orders" data-mmi-resizable>
+				<table class="mmi-po-table mmi-uniform-table" id="mmi-po-orders" data-mmi-resizable>
 					<thead>
 						<tr>
 							<th class="sortable mmi-po-col-number" data-sort-key="number"><?php esc_html_e( 'PO #', 'mmi-po' ); ?></th>

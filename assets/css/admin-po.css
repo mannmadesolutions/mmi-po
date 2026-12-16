@@ -19,16 +19,24 @@
 
 /* Tables */
 .mmi-po-table { table-layout: fixed; }
-.mmi-po-col-number { width: 110px; }
-.mmi-po-col-date { width: 120px; }
-.mmi-po-col-num { width: 60px; text-align: right; }
-.mmi-po-col-money { width: 110px; text-align: right; }
-.mmi-po-col-status { width: 110px; }
-.mmi-po-col-actions { width: 230px; }
-.mmi-po-col-item { width: 150px; }
-.mmi-po-col-qty { width: 80px; }
-.mmi-po-col-handle { width: 28px; }
-.mmi-po-col-remove { width: 36px; }
+/* Column widths include the cell's padding, so the columns with no width of their own (Supplier) keep their room */
+.mmi-po-table th,
+.mmi-po-table td { box-sizing: border-box; overflow-wrap: anywhere; }
+/* A number's heading stands over the number */
+.mmi-po-table thead th.mmi-po-col-num,
+.mmi-po-table thead th.mmi-po-col-money,
+.mmi-po-lines thead th.mmi-po-col-qty { text-align: right; }
+.mmi-po-col-number { width: 130px; }
+.mmi-po-col-date { width: 140px; }
+.mmi-po-col-num { width: 84px; text-align: right; }
+.mmi-po-col-money { width: 130px; text-align: right; }
+.mmi-po-col-status { width: 130px; }
+.mmi-po-col-actions { width: 250px; }
+.mmi-po-col-item { width: 170px; }
+.mmi-po-col-qty { width: 100px; }
+.mmi-po-col-handle { width: 44px; }
+.mmi-po-col-remove { width: 48px; }
+.mmi-po-contents-table .mmi-po-col-num { width: 104px; }
 .mmi-po-number { font-weight: var(--mmi-font-weight-semibold); }
 .mmi-po-row-actions { white-space: nowrap; }
 .mmi-po-address { white-space: pre-line; }
@@ -161,7 +169,7 @@
 .mmi-po-amount { font-weight: var(--mmi-font-weight-semibold); vertical-align: middle; }
 .mmi-po-handle { cursor: grab; color: var(--mmi-gray-400); }
 .mmi-po-line.ui-sortable-helper { background: var(--mmi-bg-white); box-shadow: var(--mmi-shadow-md); }
-.mmi-po-line-remove { color: var(--mmi-error); }
+.mmi-po-lines tbody td .button-link.mmi-po-line-remove { color: var(--mmi-error); text-decoration: none; }
 .mmi-po-line td { transition: background-color var(--mmi-transition-slow); }
 .mmi-po-flash td { background: var(--mmi-success-bg); }
 #mmi-po-add-line { margin-top: var(--mmi-space-sm); }
@@ -241,7 +249,7 @@
 .mmi-po-contents { margin-top: var(--mmi-space-md); }
 .mmi-po-contents-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--mmi-space-sm); margin-bottom: var(--mmi-space-xs); }
 .mmi-po-contents .mmi-table-scroll-wrapper { max-height: 240px; }
-.mmi-po-col-dims { width: 150px; white-space: nowrap; }
+.mmi-po-col-dims { width: 180px; white-space: nowrap; }
 .mmi-po-contents-summary { margin: var(--mmi-space-sm) 0 0; }
 
 /* ── Rate Browser (modeled on ShipStation's) ─────────────────────────────── */

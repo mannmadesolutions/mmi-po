@@ -130,7 +130,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</div>
 
 			<div class="mmi-table-scroll-wrapper mmi-po-lines-wrap">
-				<table class="widefat mmi-po-table mmi-po-lines" id="mmi-po-lines">
+				<table class="mmi-po-table mmi-po-lines mmi-uniform-table" id="mmi-po-lines">
 					<thead>
 						<tr>
 							<th class="mmi-po-col-handle"></th>
@@ -195,7 +195,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<span class="mmi-hint-text"><?php esc_html_e( 'Each product\'s WooCommerce weight and dimensions, or, where those are empty, the sizes in its supplier feed from the Data Pipeline. The suggested box is a rough guess: the largest item plus room for the rest and 1" of padding on every side.', 'mmi-po' ); ?></span>
 					</div>
 					<div class="mmi-table-scroll-wrapper">
-						<table class="widefat striped mmi-po-table mmi-po-contents-table">
+						<table class="mmi-po-table mmi-po-contents-table mmi-uniform-table">
 							<thead>
 								<tr>
 									<th class="mmi-po-col-item"><?php esc_html_e( 'Item #', 'mmi-po' ); ?></th>
@@ -293,7 +293,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<div class="mmi-modal-body">
 			<p id="mmi-po-cost-intro"></p>
 			<div class="mmi-table-scroll-wrapper">
-				<table class="widefat striped mmi-po-table mmi-po-cost-table">
+				<table class="mmi-po-table mmi-po-cost-table mmi-uniform-table">
 					<thead>
 						<tr>
 							<th class="mmi-po-col-item"><?php esc_html_e( 'Item #', 'mmi-po' ); ?></th>

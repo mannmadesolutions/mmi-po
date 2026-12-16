@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<div class="mmi-section-content">
 		<p class="mmi-po-overlap" id="mmi-po-brand-overlap" hidden></p>
 		<div class="mmi-table-scroll-wrapper">
-			<table class="widefat striped mmi-po-table" id="mmi-po-suppliers" data-mmi-resizable>
+			<table class="mmi-po-table mmi-uniform-table" id="mmi-po-suppliers" data-mmi-resizable>
 				<thead>
 					<tr>
 						<th class="sortable" data-sort-key="name"><?php esc_html_e( 'Supplier', 'mmi-po' ); ?></th>

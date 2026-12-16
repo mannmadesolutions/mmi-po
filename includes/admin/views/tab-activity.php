@@ -21,7 +21,7 @@ $mmi_po_pages = (int) ceil( $mmi_po_log['total'] / MMI_PO_Admin::PER_PAGE );
 			<p class="mmi-po-empty"><?php esc_html_e( 'Nothing recorded yet.', 'mmi-po' ); ?></p>
 		<?php else : ?>
 			<div class="mmi-table-scroll-wrapper">
-				<table class="widefat striped mmi-po-table" id="mmi-po-activity" data-mmi-resizable>
+				<table class="mmi-po-table mmi-uniform-table" id="mmi-po-activity" data-mmi-resizable>
 					<thead>
 						<tr>
 							<th class="sortable mmi-po-col-date" data-sort-key="when"><?php esc_html_e( 'When', 'mmi-po' ); ?></th>
