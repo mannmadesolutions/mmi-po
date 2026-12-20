@@ -54,8 +54,12 @@ if ( ! function_exists( 'mmi_po_audit' ) ) {
 
 require_once MMI_PO_PATH . 'includes/class-po-install.php';
 
-// Activates without WooCommerce too (owner, 2026-12-20): the boot below waits for it.
+// Activates without WooCommerce too (owner, 2026-12-20): the boot below waits for it, and its
+// maybe_upgrade() creates the tables once WooCommerce is active.
 register_activation_hook( __FILE__, static function () {
+	if ( ! class_exists( 'WooCommerce' ) ) {
+		return;
+	}
 	MMI_PO_Install::install();
 } );
 
