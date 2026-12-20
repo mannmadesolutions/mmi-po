@@ -3,7 +3,7 @@
  * Plugin Name: MMI Purchase Orders
  * Plugin URI: https://mannmade.us/extensions/mmi-po
  * Description: Build supplier purchase orders from the WooCommerce catalog, keep a record of every PO and what was sent, export branded PDFs and email them to suppliers.
- * Version: 1.4.25
+ * Version: 1.4.26
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Author: MannMade Solutions
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MMI_PO_VERSION', '1.4.25' );
+define( 'MMI_PO_VERSION', '1.4.26' );
 define( 'MMI_PO_FILE', __FILE__ );
 define( 'MMI_PO_PATH', plugin_dir_path( __FILE__ ) );
 define( 'MMI_PO_URL', plugin_dir_url( __FILE__ ) );
@@ -54,24 +54,21 @@ if ( ! function_exists( 'mmi_po_audit' ) ) {
 
 require_once MMI_PO_PATH . 'includes/class-po-install.php';
 
+// Activates without WooCommerce too (owner, 2026-12-20): the boot below waits for it.
 register_activation_hook( __FILE__, static function () {
-	if ( ! class_exists( 'WooCommerce' ) ) {
-		deactivate_plugins( plugin_basename( __FILE__ ) );
-		wp_die(
-			esc_html__( 'MMI Purchase Orders requires WooCommerce to be active.', 'mmi-po' ),
-			esc_html__( 'Plugin Dependency Error', 'mmi-po' ),
-			array( 'back_link' => true )
-		);
-	}
 	MMI_PO_Install::install();
 } );
 
-/* ── Boot: WooCommerce is the one hard dependency (products, brands, currency) ── */
+/* ── Boot: purchase orders are for WooCommerce products (products, brands, currency) ── */
 add_action( 'plugins_loaded', static function () {
 
 	if ( ! class_exists( 'WooCommerce' ) ) {
 		add_action( 'admin_notices', static function () {
-			echo '<div class="notice notice-error"><p>' . esc_html__( 'MMI Purchase Orders requires WooCommerce to be active.', 'mmi-po' ) . '</p></div>';
+			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+			if ( ! current_user_can( 'activate_plugins' ) || ! $screen || ! in_array( $screen->id, array( 'dashboard', 'plugins' ), true ) ) {
+				return;
+			}
+			echo '<div class="notice notice-warning"><p>' . esc_html__( 'MMI Purchase Orders is waiting for WooCommerce. It orders stock for your WooCommerce products, so its screens start once WooCommerce is active.', 'mmi-po' ) . '</p></div>';
 		} );
 		return;
 	}
