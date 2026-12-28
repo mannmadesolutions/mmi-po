@@ -13,7 +13,6 @@ class MMI_PO_Admin {
 
 	const PAGE_SLUG    = 'mmi-po';
 	const NONCE_ACTION = 'mmi_po_admin';
-	const PER_PAGE     = 50;
 	const MIN_SEARCH   = 2;
 
 	const TABS = array(

@@ -11,8 +11,6 @@
 
 .mmi-po-empty { color: var(--mmi-text-muted); margin: var(--mmi-space-md) 0; }
 .mmi-po-empty[hidden] { display: none; }
-.mmi-po-pager { margin-top: var(--mmi-space-md); }
-.mmi-po-pager .page-numbers { padding: 2px 8px; }
 
 /* Primary actions sit in the section header band, right of the title (shared header is flex space-between). */
 .mmi-po-section-actions { display: flex; gap: var(--mmi-space-sm); flex: 0 0 auto; }

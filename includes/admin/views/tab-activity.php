@@ -11,8 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $mmi_po_page  = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification -- read-only.
-$mmi_po_log   = MMI_PO_Log::query( 0, $mmi_po_page, MMI_PO_Admin::PER_PAGE );
-$mmi_po_pages = (int) ceil( $mmi_po_log['total'] / MMI_PO_Admin::PER_PAGE );
+$mmi_po_rows  = MMI_Pager::per_page( 'po_activity', 50 );
+$mmi_po_log   = MMI_PO_Log::query( 0, $mmi_po_page, $mmi_po_rows );
+$mmi_po_pager = MMI_Pager::html( $mmi_po_page, (int) ceil( $mmi_po_log['total'] / $mmi_po_rows ), $mmi_po_rows );
 ?>
 <div class="mmi-process-section">
 	<?php $mmi_po_section_head( 'backup', __( 'Activity', 'mmi-po' ), __( 'Every create, save, export, email and status change, newest first. Emailed rows link to the exact PDF that was sent.', 'mmi-po' ) ); ?>
@@ -20,6 +21,7 @@ $mmi_po_pages = (int) ceil( $mmi_po_log['total'] / MMI_PO_Admin::PER_PAGE );
 		<?php if ( ! $mmi_po_log['rows'] ) : ?>
 			<p class="mmi-po-empty"><?php esc_html_e( 'Nothing recorded yet.', 'mmi-po' ); ?></p>
 		<?php else : ?>
+			<?php echo $mmi_po_pager; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in MMI_Pager::html() ?>
 			<div class="mmi-table-scroll-wrapper">
 				<table class="mmi-po-table mmi-uniform-table" id="mmi-po-activity" data-mmi-resizable>
 					<thead>
@@ -59,18 +61,7 @@ $mmi_po_pages = (int) ceil( $mmi_po_log['total'] / MMI_PO_Admin::PER_PAGE );
 					</tbody>
 				</table>
 			</div>
-			<?php if ( $mmi_po_pages > 1 ) : ?>
-				<div class="mmi-po-pager">
-					<?php
-					echo wp_kses_post( paginate_links( array(
-						'base'    => add_query_arg( 'paged', '%#%' ),
-						'format'  => '',
-						'current' => $mmi_po_page,
-						'total'   => $mmi_po_pages,
-					) ) );
-					?>
-				</div>
-			<?php endif; ?>
+			<?php echo $mmi_po_pager; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in MMI_Pager::html() ?>
 		<?php endif; ?>
 	</div>
 </div>

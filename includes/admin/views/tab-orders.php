@@ -16,12 +16,12 @@ $mmi_po_filters = array(
 	'supplier_id' => isset( $_GET['supplier'] ) ? absint( $_GET['supplier'] ) : 0,
 	'search'      => isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '',
 	'page'        => isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1,
-	'per_page'    => MMI_PO_Admin::PER_PAGE,
+	'per_page'    => MMI_Pager::per_page( 'po_orders', 50 ),
 );
 // phpcs:enable
 $mmi_po_result    = MMI_PO_Orders::query( $mmi_po_filters );
 $mmi_po_suppliers = MMI_PO_Suppliers::all();
-$mmi_po_pages     = (int) ceil( $mmi_po_result['total'] / MMI_PO_Admin::PER_PAGE );
+$mmi_po_pager     = MMI_Pager::html( $mmi_po_filters['page'], (int) ceil( $mmi_po_result['total'] / $mmi_po_filters['per_page'] ), $mmi_po_filters['per_page'] );
 ?>
 <div class="mmi-stats-grid">
 	<?php foreach ( MMI_PO_Orders::STATUSES as $key => $label ) : ?>
@@ -72,6 +72,7 @@ $mmi_po_pages     = (int) ceil( $mmi_po_result['total'] / MMI_PO_Admin::PER_PAGE
 				?>
 			</p>
 		<?php else : ?>
+			<?php echo $mmi_po_pager; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in MMI_Pager::html() ?>
 			<div class="mmi-table-scroll-wrapper">
 				<table class="mmi-po-table mmi-uniform-table" id="mmi-po-orders" data-mmi-resizable>
 					<thead>
@@ -106,20 +107,7 @@ $mmi_po_pages     = (int) ceil( $mmi_po_result['total'] / MMI_PO_Admin::PER_PAGE
 					</tbody>
 				</table>
 			</div>
-			<?php if ( $mmi_po_pages > 1 ) : ?>
-				<div class="mmi-po-pager">
-					<?php
-					echo wp_kses_post( paginate_links( array(
-						'base'      => add_query_arg( 'paged', '%#%' ),
-						'format'    => '',
-						'current'   => $mmi_po_filters['page'],
-						'total'     => $mmi_po_pages,
-						'prev_text' => '‹',
-						'next_text' => '›',
-					) ) );
-					?>
-				</div>
-			<?php endif; ?>
+			<?php echo $mmi_po_pager; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in MMI_Pager::html() ?>
 		<?php endif; ?>
 	</div>
 </div>
